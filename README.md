@@ -17,6 +17,8 @@ microbiome biomarker:
 
 Every analysis runs from one YAML file and produces a self-contained HTML report.
 
+![Example HTML report](docs/images/report_screenshot.png)
+
 ```bash
 pip install -e .
 mbxai fetch-mlrepo --out data/mlrepo                     # public data, ~4 MB
