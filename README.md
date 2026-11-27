@@ -4,6 +4,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%E2%80%933.12-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
+**[Try it live →](https://microbiome-xai.streamlit.app)** — load a public cohort and get explanations in one click.
+
 Many gut-microbiome "disease signatures" look impressive in one study and fail in the next. `mbxai` is a small,
 tested Python toolkit that asks the questions a company has to answer **before** building a product on a
 microbiome biomarker:
