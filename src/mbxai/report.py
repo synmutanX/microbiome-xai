@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 
 # categorical slots (cohorts), diverging poles (case-up red / control-up blue), neutral inks
 CAT = ["#2a78d6", "#eb6834", "#1baf7a"]
@@ -166,6 +167,56 @@ def plot_added_value(rows: list[dict], path: Path) -> str:
 
 def _short(name: str, n: int = 38) -> str:
     return name if len(name) <= n else name[: n - 1] + "…"
+
+
+def _pc_axis(name: str, ratio: float | None) -> str:
+    return f"{name} ({ratio:.0%})" if ratio is not None else name
+
+
+def plot_pca_pair(z_abun: pd.DataFrame, z_shap: pd.DataFrame, labels: pd.Series, path: Path, title: str = "",
+                  var_abun: tuple | None = None, var_shap: tuple | None = None, case_label: str = "case",
+                  control_label: str = "control") -> str:
+    """Side-by-side scatter: PCA on abundance (left) vs PCA on SHAP (right), points coloured by label.
+
+    `labels` is a 0/1 Series (1 = case, RED) aligned to the score rows; var_abun/var_shap are the
+    explained variance ratios of the score columns, added to the axis labels when given.
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.3))
+    handles = [Line2D([], [], marker="o", linestyle="", color=BLUE, label=control_label, markersize=6),
+               Line2D([], [], marker="o", linestyle="", color=RED, label=case_label, markersize=6)]
+    for ax, z, var, what in ((axes[0], z_abun, var_abun, "abundance"), (axes[1], z_shap, var_shap, "SHAP")):
+        colors = np.where(labels.reindex(z.index).to_numpy() == 1, RED, BLUE)
+        ax.scatter(z.iloc[:, 0], z.iloc[:, 1], c=colors, s=20, linewidths=0)
+        ax.set_xlabel(_pc_axis(z.columns[0], var[0] if var else None))
+        ax.set_ylabel(_pc_axis(z.columns[1], var[1] if var else None))
+        ax.set_title(f"PCA on {what}")
+        _style(ax, grid_axis="both")
+    axes[1].legend(handles=handles, frameon=False, loc="best")
+    fig.suptitle(title)
+    return _save(fig, path)
+
+
+def plot_waterfall(wf: pd.DataFrame, path: Path, title: str = "") -> str:
+    """Horizontal waterfall of one subject's SHAP contributions (waterfall_frame output; largest |SHAP| on top).
+
+    Bars float from the base value (left edge = base + previous cumulative), red pushes toward case,
+    blue toward control; a dashed line marks the final model output, printed with the base value.
+    """
+    attrs = dict(wf.attrs)
+    base = attrs.get("base_value", 0.0)
+    out = attrs.get("output", base + float(wf["shap"].sum()))
+    df = wf.loc[wf["shap"].abs().sort_values().index]        # ascending |SHAP| -> largest ends up at the top
+    left = base + df["cumulative"].to_numpy() - df["shap"].to_numpy()
+    fig, ax = plt.subplots(figsize=(6.6, max(2.4, 0.34 * len(df) + 1.7)))
+    ax.barh(np.arange(len(df)), df["shap"].to_numpy(), left=left, height=0.7,
+            color=np.where(df["shap"].to_numpy() >= 0, RED, BLUE))
+    ax.set_yticks(np.arange(len(df)))
+    ax.set_yticklabels([_short(t) for t in df["taxon"]])
+    ax.axvline(out, color=INK, linestyle="--", linewidth=1.2)
+    ax.set_xlabel(f"{attrs.get('output_space', 'model output')} (base {base:.3f} -> {out:.3f})")
+    ax.set_title(title)
+    _style(ax, grid_axis="x")
+    return _save(fig, path)
 
 
 # ----------------------------------------------------------------- HTML

@@ -1,0 +1,16 @@
+# Allowlist-style ignore (SPEC milestone M5): the build context carries only what
+# the image needs — pyproject.toml, README.md, LICENSE, src/, app/, configs/ and .streamlit/
+# else stays out: data/, results/, notebooks/, docs/images, .git, caches,
+# progress files and the git-ignored .public-safety-denylist.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src/
+!app/
+!configs/
+!.streamlit/
+
+# Safety net for anything the allowlist re-includes (e.g. stale bytecode in src/).
+**/__pycache__
+**/*.pyc

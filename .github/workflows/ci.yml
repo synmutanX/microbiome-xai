@@ -17,13 +17,21 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,app]"
       - name: Public-safety check (no data, secrets or e-mails in the repo)
         run: python scripts/check_public_safety.py
       - name: Lint
-        run: ruff check src tests scripts
+        run: ruff check src tests scripts app
       - name: Tests (includes a leakage check with shuffled labels)
         run: pytest -q
+
+  docker:
+    # Build the Streamlit app image to prove the Dockerfile works (build only, no push)
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t mbxai-app .
 
   real-data:
     # Re-runs the README analyses on public data and keeps the reports as build artifacts

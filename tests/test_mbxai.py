@@ -9,16 +9,8 @@ from mbxai.analysis import run
 from mbxai.explain import importance_table, oof_shap
 from mbxai.io import Cohort, collapse_to_rank, load_cohort, load_mlrepo, parse_lineage, to_relative
 from mbxai.preprocess import CLRTransform, LogTransform, PrevalenceFilter
-from mbxai.simulate import simulate
 from mbxai.stats import bh_fdr, gfc
 from mbxai.validate import auc_ci, within_cohort_cv
-
-
-@pytest.fixture(scope="module")
-def sim(tmp_path_factory):
-    d = tmp_path_factory.mktemp("sim")
-    truth = simulate(d, n_taxa=60, n_per_cohort=60, seed=3)
-    return d, truth
 
 
 # ------------------------------------------------------------------- io

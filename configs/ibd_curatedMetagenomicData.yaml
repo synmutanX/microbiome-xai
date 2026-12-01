@@ -1,0 +1,41 @@
+# Inflammatory bowel disease (IBD) vs controls, from curatedMetagenomicData.
+# Export the data first (needs R + Bioconductor, ~1 GB download):
+#   Rscript scripts/export_curatedMetagenomicData.R data/cmd_ibd IBD
+# Check data/cmd_ibd/studies.tsv for the study names available in your version,
+# then replace the <STUDY_NAME_FROM_studies.tsv> placeholders in the cohort
+# list below (the cohort names are placeholders too). With 3+ cohorts the
+# report also includes leave-one-study-out validation.
+title: "Inflammatory bowel disease: cross-study validation of a gut microbiome signature"
+description: >-
+  Public IBD metagenomes (Crohn's disease and ulcerative colitis cases pooled under the IBD
+  study_condition) from multiple studies. Does a signature learned in one study hold in the
+  others, and which species are consistently explanatory?
+seed: 42
+cv: {n_splits: 5, n_repeats: 5}
+min_prevalence: 0.1
+models: [lasso, rf]
+explain_model: rf
+
+_common: &cmd
+  type: table
+  abundance: data/cmd_ibd/relative_abundance.tsv
+  metadata: data/cmd_ibd/metadata.tsv
+  sample_column: sample_id
+  label_column: study_condition
+  case_values: [IBD]
+  control_values: [control]
+
+cohorts:
+  - {<<: *cmd, name: IBD cohort 1 (fill from studies.tsv), subset: {study_name: [<STUDY_NAME_FROM_studies.tsv>]}}
+  - {<<: *cmd, name: IBD cohort 2 (fill from studies.tsv), subset: {study_name: [<STUDY_NAME_FROM_studies.tsv>]}}
+  - {<<: *cmd, name: IBD cohort 3 (fill from studies.tsv), subset: {study_name: [<STUDY_NAME_FROM_studies.tsv>]}}
+
+# PLACEHOLDER variant: split by disease subtype instead of by study, via the
+# `disease` metadata column (subset: {disease: [IBD_UC]} / {disease: [IBD_CD]}).
+# The column and the values shown were NOT verified (no R on this machine) —
+# check data/cmd_ibd/metadata.tsv before using this block. Each cohort's
+# `disease` values must be consistent with case_values/control_values above:
+# controls will likely need their own disease value added to the same subset.
+#cohorts:
+#  - {<<: *cmd, name: UC cohort (PLACEHOLDER),         subset: {disease: [IBD_UC]}}
+#  - {<<: *cmd, name: Crohn's cohort (PLACEHOLDER),    subset: {disease: [IBD_CD]}}

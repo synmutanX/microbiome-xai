@@ -28,6 +28,15 @@ mbxai run configs/t2d_sweden_china.yaml --out results/t2d_sweden_china
 open results/t2d_sweden_china/report.html
 ```
 
+## Background
+
+This project was prompted by the future-work section of [Rynazal et al., *Genome Biology* 2023](https://doi.org/10.1186/s13059-023-02858-4), which
+suggested a web interface so researchers could explore local-explanation-based feature importance without coding. `mbxai` is
+not an implementation of their method — it does more, and differs on purpose (prevalence filtering and transforms refitted
+inside every fold, class-balanced random forests, cross-cohort and confounder diagnostics on every result).
+[`scripts/compare_with_rynazal2023.py`](scripts/compare_with_rynazal2023.py) runs this toolkit's local-explanation pipeline
+against the paper's reproduction on the same curated CRC table and reports where the two agree and where they diverge.
+
 ## Case study 1: type 2 diabetes in Sweden and China
 
 Two public shotgun metagenomic cohorts processed with the same pipeline by the
@@ -149,6 +158,50 @@ covariates:                              # optional
 
 Outputs: `report.html`, `summary.json`, and TSV tables (transfer AUROCs, per-taxon SHAP importance and stability,
 differential abundance, confounder effects).
+
+## Web app: local explanations without writing code
+
+The local-explanation half of the pipeline — per-subject held-out SHAP waterfalls, SHAP-PCA subtyping of
+case subjects — is also available as a no-code Streamlit app, answering the future-work section of
+Rynazal et al. 2023 ([doi:10.1186/s13059-023-02858-4](https://doi.org/10.1186/s13059-023-02858-4); accessible local-explanation tooling, applied beyond colorectal cancer):
+
+```bash
+pip install -e ".[app]"
+streamlit run app/streamlit_app.py
+```
+The app runs headless and sends no usage statistics (`.streamlit/config.toml`).
+
+Load the offline simulated demo, the public MLRepo datasets (T2D, cirrhosis) or your own tables; every page
+runs the same leakage-free service layer as the CLI, states the SHAP output space (probability for RF,
+log-odds for the L1-logistic), and a results download packages the tables, figures and a `config.yaml` that
+reproduces the run with `mbxai local`. For other diseases, export any condition from curatedMetagenomicData
+(`Rscript scripts/export_curatedMetagenomicData.R data/cmd_ibd IBD`) and load it, or pick it in the
+curatedMetagenomicData tab.
+
+The app is trilingual: the **Language** selector at the top of the sidebar switches every label, chart
+title and plain-language summary between English, Japanese and Bahasa Indonesia (the initial default
+follows the browser locale). The Japanese and Indonesian translations are machine-drafted and marked
+as such (`app/locales/ja.yaml`, `id.yaml`) — corrections from native speakers are very welcome;
+`app/locales/GLOSSARY.md` keeps the terminology consistent across the three languages.
+
+A guided flow walks first-time users through the analysis: **Home** (one-click "Try an example
+(cirrhosis, ~4 MB)" or the offline demo) → **Data** → **Run & validate** → **Global explanation** →
+**Local explanation** → **Subgroups (SHAP-PCA)** → **Download**, with a progress indicator in the
+sidebar, a "Next step →" button on every page, plain-language summaries above each result, and a
+"How to read this chart" expander under every chart (terms link to the Glossary page).
+
+With Docker:
+
+```bash
+docker build -t mbxai-app .
+docker run -p 8501:8501 mbxai-app
+```
+
+![Local explanation page](docs/images/webapp_local.png)
+
+*Research use only — not a diagnostic. SHAP explains the model, not the biology.*
+
+The web app was developed with AI-assisted coding.
 
 ## Data and privacy
 

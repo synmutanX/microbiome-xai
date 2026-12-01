@@ -1,0 +1,10 @@
+# Streamlit runtime config (picked up when running `streamlit run app/streamlit_app.py` from the repo root).
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+# Okabe-Ito blue: readable on both light and dark Streamlit themes (see app/style.py).
+primaryColor = "#0072B2"
