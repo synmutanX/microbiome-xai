@@ -30,12 +30,15 @@ open results/t2d_sweden_china/report.html
 
 ## Background
 
-This project was prompted by the future-work section of [Rynazal et al., *Genome Biology* 2023](https://doi.org/10.1186/s13059-023-02858-4), which
-suggested a web interface so researchers could explore local-explanation-based feature importance without coding. `mbxai` is
-not an implementation of their method — it does more, and differs on purpose (prevalence filtering and transforms refitted
-inside every fold, class-balanced random forests, cross-cohort and confounder diagnostics on every result).
-[`scripts/compare_with_rynazal2023.py`](scripts/compare_with_rynazal2023.py) runs this toolkit's local-explanation pipeline
-against the paper's reproduction on the same curated CRC table and reports where the two agree and where they diverge.
+This project was prompted by the future-work section of [Rynazal et al., Genome Biology 2023](https://doi.org/10.1186/s13059-023-02858-4), which
+suggested a web interface so researchers could explore local-explanation-based feature importance without coding. The
+[web app](https://microbiome-xai.streamlit.app/) is that interface.
+
+`mbxai` is not an implementation of their method; its scope is different. Prevalence filtering and transforms are refitted
+inside every fold, the classifiers are class-balanced random forests, and every result carries cross-cohort and confounder
+diagnostics. `scripts/compare_with_rynazal2023.py` runs this toolkit's local-explanation pipeline against a re-implementation
+of the paper's pipeline (`scripts/reproduce_rynazal2023.py`, following the paper's Methods and the original SHAPMAT code) on
+the same curated CRC table and reports where the two agree and where they diverge.
 
 ## Case study 1: type 2 diabetes in Sweden and China
 
